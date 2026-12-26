@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c7f68"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0c7f68"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
 <title>내 유튜브 뮤직박스</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -42,7 +42,7 @@ svg{display:block}.ic{width:22px;height:22px;fill:currentColor;flex:none}.ol{fil
 <h2 id="ti">불러오는 중</h2><p id="ar"></p>
 <div id="pill"><button id="pf" aria-label="좋아요"><svg class="ic ol" viewBox="0 0 20 20"><path d="M10 17.500C4 13 1.800 10.300 1.800 7.200A4.200 4.200 0 0 1 10 5.500a4.200 4.200 0 0 1 8.200 1.700C18.200 10.300 16 13 10 17.500z"/></svg></button><button id="cp" aria-label="유튜브 링크 복사"><svg class="ic ol" viewBox="0 0 20 20"><path d="M8.500 11.500a3.500 3.500 0 0 0 5 0l3-3a3.500 3.500 0 0 0-5-5l-1 1M11.500 8.500a3.500 3.500 0 0 0-5 0l-3 3a3.500 3.500 0 0 0 5 5l1-1"/></svg></button><button id="pe" aria-label="재생목록에 넣기, 정보 수정"><svg class="ic ol" viewBox="0 0 20 20"><path d="M2 5h11M2 10h7M2 15h7M15 9v8M11 13h8"/></svg></button></div>
 <div id="panel"><input id="track" type="range" min="0" max="1000" value="0" aria-label="재생 위치"><div id="pos"><span id="nx"></span><span id="ct"></span></div>
-<div id="ctl"><a class="btn" id="shuf" aria-label="셔플 재생"><svg class="ic ol" viewBox="0 0 20 20"><path d="M2 5h3c5 0 5 10 10 10h3M2 15h3c2 0 3-1.500 4-3.500M11.500 7.500C12.300 6 13.400 5 15 5h3M15.500 2.500L18 5l-2.500 2.500M15.500 12.500L18 15l-2.500 2.500"/></svg></a><button id="pv" aria-label="이전 곡 고르기"><svg class="ic" viewBox="0 0 20 20"><path d="M3 3h2.500v14H3zM17 3v14L6.500 10z"/></svg></button><a class="btn" id="play" aria-label="재생"><svg class="ic" viewBox="0 0 20 20"><path d="M5 2.500l12.500 7.500L5 17.500z"/></svg></a><button id="nxb" aria-label="다음 곡 고르기"><svg class="ic" viewBox="0 0 20 20"><path d="M14.500 3H17v14h-2.500zM3 3l10.500 7L3 17z"/></svg></button><button id="rep" data-r="0" aria-label="반복 안 함"><svg class="ic ol" viewBox="0 0 20 20"><path d="M3 9V8a3 3 0 0 1 3-3h11M14 2l3 3-3 3M17 11v1a3 3 0 0 1-3 3H3M6 18l-3-3 3-3"/></svg></button></div></div></header>
+<div id="ctl"><a class="btn" id="shuf" aria-label="셔플 재생"><svg class="ic ol" viewBox="0 0 20 20"><path d="M2 5h3c5 0 5 10 10 10h3M2 15h3c2 0 3-1.500 4-3.500M11.500 7.500C12.300 6 13.400 5 15 5h3M15.500 2.500L18 5l-2.500 2.500M15.500 12.500L18 15l-2.500 2.500"/></svg></a><button id="pv" aria-label="이전 곡 고르기"><svg class="ic" viewBox="0 0 20 20"><path d="M3 3h2.500v14H3zM17 3v14L6.500 10z"/></svg></button><a class="btn" id="play" aria-label="재생"><svg class="ic" viewBox="0 0 20 20"><path d="M5 2.500l12.500 7.500L5 17.500z"/></svg></a><button id="nxb" aria-label="다음 곡 고르기"><svg class="ic" viewBox="0 0 20 20"><path d="M14.500 3H17v14h-2.500zM3 3l10.500 7L3 17z"/></svg></button><button id="rep" data-r="0" aria-label="반복 안 함"><svg class="ic ol" viewBox="0 0 20 20"><path d="M3 9V8a3 3 0 0 1 3-3h11M14 2l3 3-3 3M17 11v1a3 3 0 0 1-3 3H3M6 18l-3-3 3-3"/></svg></button></div></div><button id="bg">화면 끄고 듣기</button></header>
 <style>
 main{padding:22px 16px 130px}#lib{font-size:28px;margin-bottom:4px}
 #tabs{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}#tabs button{flex:none}
@@ -104,6 +104,21 @@ dialog ol{margin:0;padding-left:1.3em;font-size:15px}dialog li{margin-bottom:6px
 <ol><li><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud의 YouTube Data API v3</a>에서 프로젝트를 만들고 <b>사용</b>을 눌러요.</li><li><b>사용자 인증 정보 → 사용자 인증 정보 만들기 → API 키</b>를 눌러요.</li><li>키 제한에서 <b>웹사이트</b>를 골라 내 페이지 주소를 넣고, API는 YouTube Data API v3만 허용해요.</li></ol>
 <label for="kI">API 키<input id="kI" type="password" autocomplete="off" spellcheck="false"></label><p class="hint">키는 이 브라우저에만 저장되고 유튜브 검색에만 쓰여요.</p>
 <div class="row"><button class="main">저장</button><button type="button" data-close>닫기</button></div></form></dialog>
+<nav id="dock" aria-label="화면 이동"><button data-g="play" aria-current="true"><svg class="ic" viewBox="0 0 20 20"><path d="M5 2.5l12.5 7.5L5 17.5z"/></svg>재생</button><button data-g="lib"><svg class="ic ol" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h9"/></svg>보관함</button><button data-g="q"><svg class="ic ol" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17.5 17.5"/></svg>검색</button></nav>
+<dialog id="dB" aria-labelledby="hB"><form method="dialog"><h2 id="hB">화면 끄고 듣기</h2><p>유튜브 앱으로 넘겨서 들어요. 유튜브 앱이 프리미엄 계정으로 로그인되어 있으면 화면을 꺼도 계속 나와요.</p>
+<a class="btn main" id="bAll" target="_blank" rel="noopener"></a><a class="btn" id="bOne" target="_blank" rel="noopener">이 곡만 듣던 위치부터</a><button type="button" data-close>닫기</button></form></dialog>
+<style>
+#dock,#bg{display:none}
+@media(max-width:859px){
+#dock{position:fixed;inset:auto 0 0;z-index:8;display:grid;grid-template-columns:repeat(3,1fr);background:#1d1250;border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom)}
+#dock button{flex-direction:column;gap:2px;height:60px;border:0;border-radius:0;background:none;color:var(--dim);font-size:13px;padding:0}#dock [aria-current]{color:#fff}#dock button:not([aria-current]) .ic{opacity:.8}
+#bg{display:inline-flex;width:100%;max-width:440px;margin-top:12px;min-height:48px}
+#app>#vid{position:sticky;top:0;z-index:7;max-width:none;padding:env(safe-area-inset-top) 0 0;margin:0;background:#0b0630}#app>#vid iframe{border-radius:0;max-height:38svh}
+#app>#vid:not([hidden])~#player{min-height:0;padding-top:16px}#app>#vid:not([hidden])~#player h1{display:none}
+#player{min-height:calc(100svh - 60px - env(safe-area-inset-bottom))}#cover{width:min(56vw,30svh);padding-block:14px}#ti{font-size:28px}#lib,#q{scroll-margin-top:16px}#app>#vid:not([hidden])~main :is(#lib,#q){scroll-margin-top:calc(max(56.25vw,200px) + 16px)}
+main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+#mini{bottom:calc(70px + env(safe-area-inset-bottom))}#toast{bottom:calc(146px + env(safe-area-inset-bottom))}}
+</style>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 <script type="module">
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -248,5 +263,12 @@ $('seed').onclick=()=>{SEED.forEach(s=>addSong(...s));toast('예시 곡을 담�
 $('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo?.()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 try{const d=JSON.parse(localStorage.getItem('mb-data')||'{}');songs=d.songs||{};lists=d.lists||{}}catch{}
+{const m=matchMedia('(max-width:859px)');if(m.matches)$('app').prepend($('vid'));
+const mark=g=>$('dock').querySelectorAll('button').forEach(b=>b.dataset.g===g?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+$('dock').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(!g)return;if(g==='play')scrollTo({top:0,behavior:'smooth'});else{$(g).scrollIntoView({behavior:'smooth',block:'start'});if(g==='q')$('q').focus({preventScroll:true})}};
+new IntersectionObserver(e=>{away=!e[0].isIntersecting;$('mini').hidden=!away||!cur();mark(away?'lib':'play')},{rootMargin:'-240px 0px 0px'}).observe($('panel'));seen.disconnect();$('q').onfocus=()=>mark('q');$('q').onblur=()=>mark(away?'lib':'play');
+$('bg').onclick=()=>{const s=cur();if(!s)return toast('먼저 곡을 담아 주세요.');const a=queue(),l=from(a,a.indexOf(s)).slice(0,50),t=P?.getVideoData?.()?.video_id===s.v?P.getCurrentTime()|0:0;
+$('bAll').href=url(l);$('bAll').textContent='이 곡부터 '+l.length+'곡 이어 듣기';$('bAll').hidden=l.length<2;$('bOne').href='https://www.youtube.com/watch?v='+s.v+(t>3?'&t='+t+'s':'');$('dB').showModal()};
+$('bAll').onclick=$('bOne').onclick=()=>{if(on)P?.pauseVideo?.();setTimeout(()=>$('dB').close(),300)}}
 ready=true;draw();
 </script></body></html>
