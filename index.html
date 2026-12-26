@@ -285,5 +285,6 @@ new IntersectionObserver(e=>{away=!e[0].isIntersecting;$('mini').hidden=!away||!
 $('bg').onclick=()=>{const s=cur();if(!s)return toast('먼저 곡을 담아 주세요.');const a=queue(),l=from(a,a.indexOf(s)).slice(0,50),t=P?.getVideoData?.()?.video_id===s.v?P.getCurrentTime()|0:0;
 $('bAll').href=url(l);$('bAll').textContent='이 곡부터 '+l.length+'곡 이어 듣기';$('bAll').hidden=l.length<2;$('bOne').href='https://www.youtube.com/watch?v='+s.v+(t>3?'&t='+t+'s':'');$('dB').showModal()};
 $('bAll').onclick=$('bOne').onclick=()=>{if(on)P?.pauseVideo?.();setTimeout(()=>$('dB').close(),300)}}
+if(/Android/i.test(navigator.userAgent))document.addEventListener('click',e=>{const k=e.target.closest?.('a[href^="https://www.youtube.com/"]');if(!k||e.defaultPrevented)return;const h=k.href;k.removeAttribute('target');k.href='intent://'+h.slice(8)+'#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url='+encodeURIComponent(h)+';end';setTimeout(()=>{if(k.href.startsWith('intent:'))k.href=h},500)});
 ready=true;draw();
 </script></body></html>
