@@ -146,7 +146,7 @@ dialog ol{margin:0;padding-left:1.3em;font-size:15px}dialog li{margin-bottom:6px
 <label for="kI">API 키<input id="kI" type="password" autocomplete="off" spellcheck="false"></label><p class="hint">키는 이 브라우저에만 저장되고 유튜브 검색에만 쓰여요.</p>
 <div class="row"><button class="main">저장</button><button type="button" data-close>닫기</button></div></form></dialog>
 <dialog id="dR" aria-labelledby="hR"><div><h2 id="hR">추천 100곡</h2>
-<fieldset id="rg"><legend>장르</legend></fieldset><fieldset id="rp"><legend>시기</legend></fieldset>
+<fieldset id="rc"><legend>나라</legend></fieldset><fieldset id="rg"><legend>장르</legend></fieldset><fieldset id="rp"><legend>시기</legend></fieldset>
 <div class="row"><button class="main" id="rgo">목록 보기</button><button type="button" data-close>닫기</button></div>
 <p id="rs" role="status" class="hint"></p><a id="ry" target="_blank" rel="noopener" hidden>유튜브에서 재생목록 찾기</a>
 <div class="row" id="ra" hidden><a class="btn main" id="rplay" target="_blank" rel="noopener">처음부터 재생</a><button id="rsave">앨범으로 담기</button><button id="rre">새로 찾기</button></div>
@@ -419,35 +419,45 @@ $('find').onclick=search;$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing
 $('res').onclick=e=>{if(e.target.closest('[data-key]'))return openKey();const y=e.target.closest('[data-y]');if(y){const s=res[y.dataset.y];if(s)setTimeout(()=>paste(s),300);return}const p=e.target.closest('[data-r]'),b=e.target.closest('[data-a]'),s=res[(p?.dataset.r??b?.dataset.a)];if(!s)return;const id='v_'+s.v;addSong(s.v,s.t,s.a);
  $('res').querySelector(`[data-a="${res.indexOf(s)}"]`).textContent='담김';if(p){toQueue(id,true);if(!ext(e,id))start(id,queue())}else toast('목록에 담았어요.',()=>seeSong(id),'목록 보기')};
 const GEN=[['발라드','발라드'],['댄스','댄스'],['락','락 밴드']],PER=[['최신 6개월'],['1990년대',1990,1999],['2000~2004',2000,2004],['2005~2009',2005,2009],['2010~2014',2010,2014],['2015~2019',2015,2019],['2020년 이후',2020,9999]];
-let rgi=0,rpi=0,rec=[],recK='',recBusy=0,recC={};try{recC=JSON.parse(localStorage.getItem('mb-rec')||'{}')}catch{}
-const recName=()=>`${GEN[rgi][0]} ${PER[rpi][0]}`;
-const recQ=()=>{const g=GEN[rgi][1],[,a,b]=PER[rpi],y=new Date().getFullYear();return !a?[`${y}년 최신 ${g} 신곡`,`요즘 ${g} 신곡 플레이리스트`]:a===1990?[`90년대 ${g} 명곡`,`1990년대 가요 ${g}`]:b===9999?[`2020년대 ${g} 히트곡`,`2021 2022 2023 ${g} 인기곡`,`2024 2025 ${g} 인기곡`]:[`${a}년 ${b}년 ${g} 히트곡`,`${a}년대 ${b%10===4?'초반':'후반'} ${g} 노래`.replace(/(\d{3})5년대/,'$10년대'),`${a+2}년 ${g} 인기곡`]};
+// country: label, region, language, genre words for the search (Korea keeps its own wording)
+const CTY=[['한국','KR','ko'],['미국','US','en',['American pop ballads','American dance pop','American rock']],['일본','JP','ja',['J-POP バラード','J-POP ダンス','邦楽ロック']],['영국','GB','en',['British pop ballads','British dance pop','British rock']],['중국·대만','TW','zh',['華語 抒情歌','華語 舞曲','華語 搖滾']],['라틴','MX','es',['baladas en español','pop latino y reggaeton','rock en español']],['프랑스','FR','fr',['ballades françaises','dance pop français','rock français']]];
+const ASK={en:{n:(g,y)=>[`new ${g} ${y}`,`latest ${g} hits ${y}`],o:g=>[`90s ${g} hits`,`best ${g} of the 1990s`],r:(g,a,b,d,e)=>[`${a}-${b} ${g} hits`,`${e?'early':'late'} ${d}s ${g}`,`best ${g} ${a+2}`],z:g=>[`2020s ${g} hits`,`${g} hits 2021 2022 2023`,`${g} hits 2024 2025`]},
+ ja:{n:(g,y)=>[`${g} 最新 ${y}`,`${g} 新曲 ${y}`],o:g=>[`90年代 ${g} 名曲`,`1990年代 ${g} ヒット曲`],r:(g,a,b,d,e)=>[`${a}年 ${b}年 ${g} ヒット曲`,`${d}年代 ${e?'前半':'後半'} ${g}`,`${a+2}年 ${g} 人気曲`],z:g=>[`2020年代 ${g} ヒット曲`,`${g} 2021 2022 2023 人気曲`,`${g} 2024 2025 人気曲`]},
+ zh:{n:(g,y)=>[`${y} ${g} 新歌`,`${y} 最新 ${g}`],o:g=>[`90年代 ${g} 經典`,`1990年代 ${g}`],r:(g,a,b,d,e)=>[`${a} ${b} ${g} 經典`,`${d}年代 ${e?'前期':'後期'} ${g}`,`${a+2} ${g} 熱門`],z:g=>[`2020年代 ${g} 熱門`,`${g} 2021 2022 2023`,`${g} 2024 2025`]},
+ es:{n:(g,y)=>[`${g} nuevas canciones ${y}`,`${g} éxitos ${y}`],o:g=>[`${g} de los 90`,`${g} años 90 éxitos`],r:(g,a,b,d,e)=>[`${g} ${a}-${b} éxitos`,`${g} ${e?'principios':'finales'} de los ${d}`,`${g} ${a+2}`],z:g=>[`${g} éxitos 2020s`,`${g} 2021 2022 2023`,`${g} 2024 2025`]},
+ fr:{n:(g,y)=>[`${g} nouveautés ${y}`,`${g} hits ${y}`],o:g=>[`${g} années 90`,`${g} tubes années 1990`],r:(g,a,b,d,e)=>[`${g} ${a}-${b} tubes`,`${g} ${e?'début':'fin'} années ${d}`,`${g} ${a+2}`],z:g=>[`${g} années 2020`,`${g} 2021 2022 2023`,`${g} 2024 2025`]}};
+// songs that plainly belong to another country are left out
+const HAN=/[\u4e00-\u9fff]/,KANA=/[\u3040-\u30ff]/,HGL=/[\uac00-\ud7a3]/;
+const abroad=(n,ci)=>{const w=n.title+' '+n.channelTitle,l=(n.defaultAudioLanguage||'').slice(0,2),me=CTY[ci][2];if(['ko','ja','zh'].includes(l)&&l!==me)return true;if(me==='ko')return KANA.test(w)&&!HGL.test(w);if(HGL.test(w))return true;return me==='ja'?false:KANA.test(w)||me!=='zh'&&HAN.test(w)};
+let rci=0,rgi=0,rpi=0,rec=[],recK='',recBusy=0,recC={};try{recC=JSON.parse(localStorage.getItem('mb-rec')||'{}')}catch{}
+const recName=()=>`${rci?CTY[rci][0]+' ':''}${GEN[rgi][0]} ${PER[rpi][0]}`;
+const recQ=()=>{const g=GEN[rgi][1],[,a,b]=PER[rpi],y=new Date().getFullYear();if(rci){const k=ASK[CTY[rci][2]],w=CTY[rci][3][rgi];return !a?k.n(w,y):a===1990?k.o(w):b===9999?k.z(w):k.r(w,a,b,Math.floor(a/10)*10,b%10===4)}return !a?[`${y}년 최신 ${g} 신곡`,`요즘 ${g} 신곡 플레이리스트`]:a===1990?[`90년대 ${g} 명곡`,`1990년대 가요 ${g}`]:b===9999?[`2020년대 ${g} 히트곡`,`2021 2022 2023 ${g} 인기곡`,`2024 2025 ${g} 인기곡`]:[`${a}년 ${b}년 ${g} 히트곡`,`${a}년대 ${b%10===4?'초반':'후반'} ${g} 노래`.replace(/(\d{3})5년대/,'$10년대'),`${a+2}년 ${g} 인기곡`]};
 const yapi=async(p,o)=>{const u=new URL('https://www.googleapis.com/youtube/v3/'+p);u.search=new URLSearchParams({...o,key});const x=await fetch(u),d=await x.json();if(!x.ok){const w=d.error?.errors?.[0]?.reason||'';if(p==='playlistItems'&&x.status===404)return{};throw{w,s:x.status}}return d};
 const secs=t=>{const m=/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(t||'')||[];return(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)};
-const BAD=/모음|메들리|연속\s*듣기|노래방|커버|티저|직캠|리액션|반주|\d\s*시간|playlist|medley|karaoke|\bcover(ed)?\b|teaser|reaction|instrumental|fancam|#shorts|\bMR\b/i;
-async function buildRec(gi,pi,qs,live){const[,a,b]=PER[pi],cut=new Date();cut.setMonth(cut.getMonth()-6);const hit=new Map(),pls=new Set(),seenV=new Set(),ok=[];
- for(const q of qs){const d=await yapi('search',{part:'id',type:'playlist',maxResults:'12',regionCode:'KR',relevanceLanguage:'ko',q});if(!live())return;
+const BAD=/모음|메들리|연속\s*듣기|노래방|커버|티저|직캠|리액션|반주|\d\s*시간|playlist|medley|karaoke|\bcover(ed)?\b|teaser|reaction|instrumental|fancam|歌ってみた|カラオケ|メドレー|作業用|翻唱|伴奏|合集|串燒|mashup|nonstop|full album|álbum completo|#shorts|\bMR\b/i;
+async function buildRec(gi,pi,qs,live){const ci=rci;const[,a,b]=PER[pi],cut=new Date();cut.setMonth(cut.getMonth()-6);const hit=new Map(),pls=new Set(),seenV=new Set(),ok=[];
+ for(const q of qs){const d=await yapi('search',{part:'id',type:'playlist',maxResults:'12',regionCode:CTY[ci][1],relevanceLanguage:CTY[ci][2]==='zh'?'zh-Hant':CTY[ci][2],q});if(!live())return;
   const ids=(d.items||[]).map(i=>i.id?.playlistId).filter(p=>p&&!pls.has(p));ids.forEach(p=>pls.add(p));
   const got=await Promise.all(ids.map(async p=>{const f=o=>yapi('playlistItems',{part:'contentDetails',maxResults:'50',playlistId:p,...o}),x=await f({}),y=x.nextPageToken?await f({pageToken:x.nextPageToken}):{};return[...(x.items||[]),...(y.items||[])]}));if(!live())return;
   for(const l of got)for(const v of new Set(l.filter(i=>{const t=i.contentDetails?.videoPublishedAt;return t&&(a?+t.slice(0,4)>=a:new Date(t)>=cut)}).map(i=>i.contentDetails.videoId)))hit.set(v,(hit.get(v)||0)+1);
   const todo=[...hit].filter(([v])=>!seenV.has(v)).sort((x,y)=>y[1]-x[1]).slice(0,300).map(x=>x[0]);todo.forEach(v=>seenV.add(v));const parts=[];while(todo.length)parts.push(todo.splice(0,50));
   const vs=(await Promise.all(parts.map(p=>yapi('videos',{part:'snippet,contentDetails,status,statistics',id:p.join(',')})))).flatMap(x=>x.items||[]);if(!live())return;
   for(const x of vs){const n=x.snippet,t=secs(x.contentDetails?.duration),y=+(/Released on: (\d{4})/.exec(n.description)||[])[1];
-   if(t<100||t>480||!x.status?.embeddable||BAD.test(n.title)||x.contentDetails.regionRestriction?.blocked?.includes('KR'))continue;
+   if(t<100||t>480||!x.status?.embeddable||BAD.test(n.title)||x.contentDetails.regionRestriction?.blocked?.includes('KR')||x.contentDetails.regionRestriction?.allowed&&!x.contentDetails.regionRestriction.allowed.includes('KR')||abroad(n,ci))continue;
    if(a>=2010&&y&&(y<a||y>b))continue;
    ok.push({v:x.id,t:n.title.replace(/^\s*[\[(](?:MV|M\/V|Official[^\])]*)[\])]\s*/i,'').trim(),a:n.channelTitle.replace(/ - Topic$/,''),p:/ - Topic$/.test(n.channelTitle),w:+x.statistics?.viewCount||0})}
   const l=uniq(ok.map(s=>({...s,c:hit.get(s.v)})).sort((x,y)=>y.c-x.c||y.w-x.w));if(l.length>=100||q===qs.at(-1))return l.slice(0,100).map(({v,t,a})=>({v,t,a}))}}
 function uniq(l){const out=[];for(const s of l){const k=nk(s.t),a=nk(s.a);if(!k||out.some(o=>o.k===k&&(o.a===a||k.length>5)||(o.p&&o.k.length>1&&k.includes(o.k)&&k.includes(o.a))||(s.p&&k.length>1&&o.k.includes(k)&&o.k.includes(a))))continue;out.push({...s,k,a0:s.a,a})}return out.map(s=>({...s,a:s.a0}))}
-function drawRec(){const f=(id,l,n)=>{const e=$(id);e.querySelectorAll('button').forEach(b=>b.remove());e.insertAdjacentHTML('beforeend',l.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===n}">${x[0]}</button>`).join(''))};f('rg',GEN,rgi);f('rp',PER,rpi);
+function drawRec(){const f=(id,l,n)=>{const e=$(id);e.querySelectorAll('button').forEach(b=>b.remove());e.insertAdjacentHTML('beforeend',l.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===n}">${x[0]}</button>`).join(''))};f('rc',CTY,rci);f('rg',GEN,rgi);f('rp',PER,rpi);
  const has=rec.length>0;$('ra').hidden=!has;$('rgo').hidden=has;$('ry').hidden=has;$('ry').href='https://www.youtube.com/results?search_query='+encodeURIComponent(recQ()[0])+'&sp=EgIQAw%253D%253D';if(has)$('rplay').href=url(rec);
  $('rl').innerHTML=rec.map((s,i)=>`<li><a data-n="${i}" target="_blank" rel="noopener" href="${esc(url(from(rec,i)))}"><i>${i+1}</i><img src="https://i.ytimg.com/vi/${esc(s.v)}/mqdefault.jpg" alt="" loading="lazy"><span><b>${esc(s.t)}</b><small>${esc(s.a)}</small></span></a></li>`).join('')}
 const recSay=m=>$('rs').textContent=m;
-function pickRec(){recBusy++;$('rgo').disabled=false;recK=rgi+'-'+rpi;const c=recC[recK];rec=c&&Date.now()-c.t<(rpi?7:1)*864e5?c.l:[];drawRec();recSay(rec.length?`${recName()} · ${rec.length}곡`:key?'':'목록을 여기서 바로 보려면 유튜브 API 키가 필요해요. 키가 없으면 유튜브에서 재생목록을 찾아 주소를 복사하고, 검색 화면의 링크로 담기에 붙여넣으세요.')}
+function pickRec(){recBusy++;$('rgo').disabled=false;recK=(rci?CTY[rci][1].toLowerCase()+'-':'')+rgi+'-'+rpi;const c=recC[recK];rec=c&&Date.now()-c.t<(rpi?7:1)*864e5?c.l:[];drawRec();recSay(rec.length?`${recName()} · ${rec.length}곡`:key?'':'목록을 여기서 바로 보려면 유튜브 API 키가 필요해요. 키가 없으면 유튜브에서 재생목록을 찾아 주소를 복사하고, 검색 화면의 링크로 담기에 붙여넣으세요.')}
 const openRec=()=>{pickRec();$('dR').showModal()};$('recb').onclick=openRec;
-$('rg').onclick=e=>{const b=e.target.closest('button');if(b){rgi=+b.dataset.i;pickRec();$('rg').querySelectorAll('button')[rgi].focus()}};$('rp').onclick=e=>{const b=e.target.closest('button');if(b){rpi=+b.dataset.i;pickRec();$('rp').querySelectorAll('button')[rpi].focus()}};
+$('rc').onclick=e=>{const b=e.target.closest('button');if(b){rci=+b.dataset.i;pickRec();$('rc').querySelectorAll('button')[rci].focus()}};$('rg').onclick=e=>{const b=e.target.closest('button');if(b){rgi=+b.dataset.i;pickRec();$('rg').querySelectorAll('button')[rgi].focus()}};$('rp').onclick=e=>{const b=e.target.closest('button');if(b){rpi=+b.dataset.i;pickRec();$('rp').querySelectorAll('button')[rpi].focus()}};
 async function loadRec(){if(!key){$('dR').close();return openKey()}const my=++recBusy,k=recK;$('rgo').disabled=true;rec=[];drawRec();recSay('유튜브 재생목록에서 곡을 고르는 중이에요.');
  try{const l=await buildRec(rgi,rpi,recQ(),()=>my===recBusy);if(my!==recBusy)return;$('rgo').disabled=false;if(!l?.length)return recSay('맞는 곡을 찾지 못했어요. 다른 장르나 시기를 골라 보세요.');
-  rec=l;recC[k]={t:Date.now(),l};try{localStorage.setItem('mb-rec',JSON.stringify(recC))}catch{}drawRec();recSay(`${recName()} · ${l.length}곡${l.length<100?' (조건에 맞는 곡이 이만큼이에요)':''}`)
+  rec=l;recC[k]={t:Date.now(),l};try{localStorage.setItem('mb-rec',JSON.stringify(recC))}catch{}drawRec();recSay(`${recName()} · ${l.length}곡${l.length<100?' (조건에 맞는 곡이 이만큼이에요)':''}`);$('rs').scrollIntoView({behavior:'smooth',block:'start'})
  }catch(x){if(my!==recBusy)return;$('rgo').disabled=false;recSay(/quota|rateLimit/i.test(x?.w)?'오늘 쓸 수 있는 무료 검색 횟수를 다 썼어요. 내일 다시 해 주세요.':x?.s?'목록을 만들지 못했어요. API 키, YouTube Data API 사용 설정, 허용한 웹사이트 주소를 확인해 주세요.':'인터넷 연결을 확인하고 다시 눌러 주세요.'+brv())}}
 $('rgo').onclick=$('rre').onclick=loadRec;
 function saveRec(){const bs={...songs},bl={...lists},lid='r'+recK,ids=new Set(rec.map(s=>'v_'+s.v));let n=top();lists[lid]={id:lid,name:recName(),n:lists[lid]?.n??Date.now()};
